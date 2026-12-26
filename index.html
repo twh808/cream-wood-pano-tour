@@ -162,67 +162,67 @@
   var SCENES = {
     living: {
       name: '客厅',
-      sub: '米白布艺沙发 · 南向落地窗 · 暖阳',
+      sub: '奶油白通顶柜 · 米白布艺沙发 · 南向落地窗',
       file: 'pano/living.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     dining: {
       name: '餐厅',
-      sub: '原木餐桌六椅 · 暖色吊灯 · 北向采光',
+      sub: '岩板圆桌 · 深蓝灰餐椅 · 奶油白餐边柜',
       file: 'pano/dining.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     kitchen: {
       name: '厨房',
-      sub: '封闭式中厨 · 浅木橱柜 · 石英石台面',
+      sub: '奶油白平板橱柜 · 原木开放格 · 浅色石台面',
       file: 'pano/kitchen.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     balcony_north: {
       name: '北阳台',
-      sub: '生活阳台 · 洗衣收纳 · 柔和日光',
+      sub: '奶油白家政柜 · 洗烘收纳 · 柔和日光',
       file: 'pano/balcony_north.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     study: {
       name: '多功能房',
-      sub: '原木书桌书架 · 可做书房或儿童房',
+      sub: '奶油白书柜 · 原木书桌 · 多功能沙发床',
       file: 'pano/study.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     bath: {
       name: '公卫',
-      sub: '浴缸与玻璃隔断 · 原木浴室柜',
+      sub: '奶油白悬空浴室柜 · 玻璃淋浴房 · 柔光',
       file: 'pano/bath.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     master: {
       name: '主卧',
-      sub: '浅橡木大床 · 南向飘窗 · 整墙衣柜',
+      sub: '奶油白软包床 · 通顶衣柜 · 南向采光',
       file: 'pano/master.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     bedroom2: {
       name: '次卧 A',
-      sub: '南向飘窗 · 原木书桌 · 安静私密',
+      sub: '奶油白衣柜书桌一体 · 软包床 · 安静明亮',
       file: 'pano/bedroom2.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     bedroom3: {
       name: '次卧 B',
-      sub: '方正卧室 · 原木床 · 暖光床头灯',
+      sub: '方正卧室 · 米白软包床 · 暖光床头灯',
       file: 'pano/bedroom3.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     balcony: {
       name: '南阳台',
-      sub: '藤椅小圆桌 · 绿植休闲区 · 连通客厅',
+      sub: '原木休闲椅 · 小圆桌 · 连通客厅',
       file: 'pano/balcony.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
     bath_master: {
       name: '主卫',
-      sub: '干湿分离 · 玻璃淋浴房 · 原木浴室柜',
+      sub: '干湿分离 · 玻璃淋浴房 · 奶油白浴室柜',
       file: 'pano/bath_master.jpg',
       hfov: 100, pitch: -2, yaw: 0
     }
@@ -251,6 +251,7 @@
   var scenes = {};
   ORDER.forEach(function (key) {
     var s = SCENES[key];
+    s.file = s.file + '?v=2';
     scenes[key] = {
       type: 'equirectangular',
       panorama: s.file,
