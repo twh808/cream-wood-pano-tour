@@ -1,0 +1,360 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>我的家 · 360° 实景街景</title>
+<link rel="stylesheet" href="https://fastly.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.css">
+<style>
+  :root {
+    --cream: #fff6e9;
+    --gold: #e3b583;
+    --ink: #382417;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden;
+    background: #1b130e;
+    font-family: "PingFang SC", "HarmonyOS Sans SC", "MiSans", "Microsoft YaHei", system-ui, sans-serif;
+  }
+  #app, #panorama { position: relative; width: 100%; height: 100%; }
+  #panorama { z-index: 1; }
+  .pnlm-container { background: radial-gradient(circle at 50% 45%, #4a3729 0%, #1b130e 80%) !important; }
+  .pnlm-load-box { display: none !important; }
+  .pnlm-polygon, .pnlm-hotspot { display: none !important; }
+
+  .shade {
+    position: absolute; left: 0; right: 0; pointer-events: none; z-index: 2;
+  }
+  .shade-top {
+    top: 0; height: 170px;
+    background: linear-gradient(180deg, rgba(20,14,9,.62) 0%, rgba(20,14,9,.28) 46%, transparent 100%);
+  }
+  .shade-bottom {
+    bottom: 0; height: 180px;
+    background: linear-gradient(0deg, rgba(16,11,7,.78) 0%, rgba(16,11,7,.36) 50%, transparent 100%);
+  }
+
+  .topbar {
+    position: absolute; top: 0; left: 0; right: 0; z-index: 5;
+    display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    padding: 18px 20px 0; pointer-events: none;
+  }
+  .brand { min-width: 0; color: var(--cream); text-shadow: 0 2px 12px rgba(0,0,0,.48); }
+  .pill {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 11px; border-radius: 999px;
+    background: linear-gradient(180deg, rgba(227,181,131,.96), rgba(185,126,78,.96));
+    color: #fffaf3; font-size: 11px; font-weight: 800; letter-spacing: 1.2px;
+    box-shadow: 0 5px 14px rgba(0,0,0,.26), inset 0 1px 0 rgba(255,255,255,.4);
+  }
+  .pill::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: #fffaf3; opacity: .9; }
+  .brand h1 {
+    margin: 9px 0 3px; font-size: 24px; line-height: 1.15; font-weight: 800; letter-spacing: 1.5px;
+  }
+  .brand p { margin: 0; font-size: 12px; color: rgba(255,246,233,.88); letter-spacing: .4px; }
+
+  .tools { display: flex; gap: 8px; flex: none; pointer-events: auto; }
+  .tool {
+    appearance: none; border: 1px solid rgba(255,255,255,.24);
+    background: rgba(34,23,15,.48); color: var(--cream);
+    border-radius: 999px; padding: 8px 13px; font-size: 12px; font-weight: 600;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    cursor: pointer; transition: background .16s ease, transform .16s ease;
+    box-shadow: 0 4px 12px rgba(0,0,0,.18);
+  }
+  .tool:hover { background: rgba(60,41,27,.68); }
+  .tool:active { transform: scale(.96); }
+
+  .roombar {
+    position: absolute; left: 0; right: 0; bottom: 0; z-index: 5;
+    padding: 10px 14px calc(14px + env(safe-area-inset-bottom, 0px));
+  }
+  .rooms {
+    display: flex; gap: 8px; overflow-x: auto; padding: 4px 2px 3px;
+    scrollbar-width: none; -ms-overflow-style: none;
+  }
+  .rooms::-webkit-scrollbar { display: none; }
+  .chip {
+    flex: none; appearance: none; cursor: pointer; white-space: nowrap;
+    border-radius: 999px; padding: 8px 14px;
+    border: 1px solid rgba(255,255,255,.22);
+    background: rgba(255,246,233,.15); color: #fff7ed;
+    font-size: 12.5px; font-weight: 600; letter-spacing: .4px;
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    transition: background .18s ease, color .18s ease, transform .16s ease, box-shadow .18s ease;
+  }
+  .chip:hover { background: rgba(255,246,233,.27); }
+  .chip:active { transform: scale(.96); }
+  .chip.active {
+    background: linear-gradient(180deg, #f8e2c5 0%, #daa878 100%);
+    color: #3c2415; border-color: rgba(255,255,255,.82);
+    box-shadow: 0 4px 0 rgba(128,79,43,.75), 0 10px 20px rgba(0,0,0,.3), inset 0 1px 0 rgba(255,255,255,.8);
+  }
+
+  .loader {
+    position: absolute; inset: 0; z-index: 10;
+    display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+    background: radial-gradient(circle at 50% 45%, #4a3729 0%, #1b130e 78%);
+    color: var(--cream); font-size: 13px; letter-spacing: 1px;
+    opacity: 0; visibility: hidden; pointer-events: none;
+    transition: opacity .25s ease, visibility .25s ease;
+  }
+  .loader.show { opacity: 1; visibility: visible; pointer-events: auto; }
+  .ring {
+    width: 34px; height: 34px; border-radius: 50%;
+    border: 3px solid rgba(255,246,233,.2); border-top-color: var(--gold);
+    animation: spin .9s linear infinite;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .error-note {
+    position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%);
+    z-index: 12; display: none; max-width: 82%; padding: 14px 18px; border-radius: 16px;
+    background: rgba(35,23,15,.92); color: var(--cream); font-size: 13px; line-height: 1.7; text-align: center;
+  }
+  @media (max-width: 480px) {
+    .topbar { padding: 14px 14px 0; }
+    .brand h1 { font-size: 20px; }
+    .brand p { font-size: 11px; }
+    .tool { padding: 7px 11px; font-size: 11px; }
+  }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="panorama"></div>
+  <div class="shade shade-top"></div>
+  <div class="shade shade-bottom"></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <span class="pill">360° 实景街景</span>
+      <h1 id="roomTitle">客厅</h1>
+      <p id="roomSub">拖动环视 · 滚轮缩放 · 点击下方切换房间</p>
+    </div>
+    <div class="tools">
+      <button class="tool" id="resetBtn" type="button">复位视角</button>
+    </div>
+  </header>
+
+  <nav class="roombar" aria-label="房间切换">
+    <div class="rooms" id="roomChips"></div>
+  </nav>
+
+  <div class="loader show" id="loader">
+    <div class="ring"></div>
+    <div id="loaderText">正在进入实景…</div>
+  </div>
+  <div class="error-note" id="errorNote"></div>
+</div>
+
+<script src="https://fastly.jsdelivr.net/npm/pannellum@2.5.6/build/pannellum.js"></script>
+<script>
+(function () {
+  var SCENES = {
+    living: {
+      name: '客厅',
+      sub: '米白布艺沙发 · 南向落地窗 · 暖阳',
+      file: 'pano/living.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    dining: {
+      name: '餐厅',
+      sub: '原木餐桌六椅 · 暖色吊灯 · 北向采光',
+      file: 'pano/dining.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    kitchen: {
+      name: '厨房',
+      sub: '封闭式中厨 · 浅木橱柜 · 石英石台面',
+      file: 'pano/kitchen.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    balcony_north: {
+      name: '北阳台',
+      sub: '生活阳台 · 洗衣收纳 · 柔和日光',
+      file: 'pano/balcony_north.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    study: {
+      name: '多功能房',
+      sub: '原木书桌书架 · 可做书房或儿童房',
+      file: 'pano/study.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    bath: {
+      name: '公卫',
+      sub: '浴缸与玻璃隔断 · 原木浴室柜',
+      file: 'pano/bath.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    master: {
+      name: '主卧',
+      sub: '浅橡木大床 · 南向飘窗 · 整墙衣柜',
+      file: 'pano/master.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    bedroom2: {
+      name: '次卧 A',
+      sub: '南向飘窗 · 原木书桌 · 安静私密',
+      file: 'pano/bedroom2.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    bedroom3: {
+      name: '次卧 B',
+      sub: '方正卧室 · 原木床 · 暖光床头灯',
+      file: 'pano/bedroom3.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    balcony: {
+      name: '南阳台',
+      sub: '藤椅小圆桌 · 绿植休闲区 · 连通客厅',
+      file: 'pano/balcony.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    },
+    bath_master: {
+      name: '主卫',
+      sub: '干湿分离 · 玻璃淋浴房 · 原木浴室柜',
+      file: 'pano/bath_master.jpg',
+      hfov: 100, pitch: -2, yaw: 0
+    }
+  };
+  var ORDER = ['living', 'dining', 'kitchen', 'balcony_north', 'study', 'bath', 'master', 'bedroom2', 'bedroom3', 'balcony', 'bath_master'];
+
+  var current = 'living';
+  var titleEl = document.getElementById('roomTitle');
+  var subEl = document.getElementById('roomSub');
+  var loader = document.getElementById('loader');
+  var loaderText = document.getElementById('loaderText');
+  var errorNote = document.getElementById('errorNote');
+  var chipsEl = document.getElementById('roomChips');
+
+  if (!window.pannellum) {
+    loader.classList.remove('show');
+    errorNote.style.display = 'block';
+    errorNote.textContent = '全景引擎加载失败，请检查网络后刷新重试。';
+    return;
+  }
+
+  var scenes = {};
+  ORDER.forEach(function (key) {
+    var s = SCENES[key];
+    scenes[key] = {
+      type: 'equirectangular',
+      panorama: s.file,
+      hfov: s.hfov,
+      pitch: s.pitch,
+      yaw: s.yaw,
+      autoLoad: true,
+      compass: false
+    };
+  });
+
+  var viewer = pannellum.viewer('panorama', {
+    default: {
+      firstScene: current,
+      sceneFadeDuration: 550,
+      autoLoad: true,
+      showControls: false,
+      showZoomCtrl: false,
+      showFullscreenCtrl: false,
+      compass: false,
+      draggable: true,
+      mouseZoom: true,
+      doubleClickZoom: false,
+      minHfov: 55,
+      maxHfov: 120,
+      minPitch: -85,
+      maxPitch: 85,
+      friction: 0.18
+    },
+    scenes: scenes
+  });
+
+  function showLoader(text) {
+    loaderText.textContent = text || '正在进入实景…';
+    loader.classList.add('show');
+  }
+  function hideLoader() {
+    loader.classList.remove('show');
+  }
+  function updateChips() {
+    var items = chipsEl.querySelectorAll('.chip');
+    for (var i = 0; i < items.length; i++) {
+      var active = items[i].getAttribute('data-scene') === current;
+      items[i].classList.toggle('active', active);
+      if (active && active.scrollIntoView) {
+        active.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+      }
+    }
+  }
+  function updateUI() {
+    var s = SCENES[current];
+    titleEl.textContent = s.name;
+    subEl.textContent = s.sub;
+    updateChips();
+  }
+  function go(key) {
+    if (!SCENES[key]) return;
+    if (key === current) {
+      resetView();
+      return;
+    }
+    current = key;
+    updateUI();
+    showLoader('正在进入' + SCENES[key].name + '…');
+    viewer.loadScene(key);
+  }
+  function resetView() {
+    var s = SCENES[current];
+    viewer.setPitch(s.pitch || 0, 600);
+    viewer.setYaw(s.yaw || 0, 600);
+    viewer.setHfov(s.hfov || 100, 600);
+  }
+
+  ORDER.forEach(function (key) {
+    var btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'chip';
+    btn.setAttribute('data-scene', key);
+    btn.textContent = SCENES[key].name;
+    btn.addEventListener('click', function () { go(key); });
+    chipsEl.appendChild(btn);
+  });
+
+  document.getElementById('resetBtn').addEventListener('click', resetView);
+
+  viewer.on('load', function () {
+    hideLoader();
+    errorNote.style.display = 'none';
+  });
+  viewer.on('scenechange', function (sceneId) {
+    if (sceneId && SCENES[sceneId] && sceneId !== current) {
+      current = sceneId;
+      updateUI();
+    }
+  });
+  viewer.on('error', function (event) {
+    hideLoader();
+    errorNote.style.display = 'block';
+    var msg = event && event.message ? event.message : '全景加载失败，请刷新重试。';
+    errorNote.textContent = '全景加载失败：' + msg;
+  });
+
+  updateUI();
+  // 初始加载兜底：若 load 事件未触发（缓存极快），2 秒后自动隐藏加载层
+  setTimeout(function () {
+    if (loader.classList.contains('show') && viewer.getScene()) hideLoader();
+  }, 2500);
+
+  window.addEventListener('keydown', function (e) {
+    if (e.key === 'r' || e.key === 'R') resetView();
+    var idx = ORDER.indexOf(current);
+    if (e.key === 'ArrowRight') go(ORDER[(idx + 1) % ORDER.length]);
+    if (e.key === 'ArrowLeft') go(ORDER[(idx - 1 + ORDER.length) % ORDER.length]);
+  });
+})();
+</script>
+</body>
+</html>
