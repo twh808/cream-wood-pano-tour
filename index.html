@@ -232,6 +232,7 @@
   var current = 'living';
   var autoOn = true;
   var AUTO_SPEED = -1.5;
+  var preloaded = false;
   var titleEl = document.getElementById('roomTitle');
   var subEl = document.getElementById('roomSub');
   var loader = document.getElementById('loader');
@@ -289,6 +290,23 @@
   }
   function hideLoader() {
     loader.classList.remove('show');
+  }
+  function preloadRest() {
+    if (preloaded) return;
+    preloaded = true;
+    if (navigator.connection && navigator.connection.saveData) return;
+    var rest = ORDER.filter(function (k) { return k !== current; });
+    var i = 0;
+    function next() {
+      if (i >= rest.length) return;
+      var img = new Image();
+      img.onload = img.onerror = function () {
+        i += 1;
+        setTimeout(next, 220);
+      };
+      img.src = SCENES[rest[i]].file;
+    }
+    next();
   }
   function updateChips() {
     var items = chipsEl.querySelectorAll('.chip');
@@ -355,6 +373,7 @@
     hideLoader();
     errorNote.style.display = 'none';
     if (autoOn) viewer.startAutoRotate(AUTO_SPEED);
+    setTimeout(preloadRest, 1200);
   });
   viewer.on('scenechange', function (sceneId) {
     if (sceneId && SCENES[sceneId] && sceneId !== current) {
