@@ -162,15 +162,15 @@
   var SCENES = {
     living: {
       name: '客厅',
-      sub: '奶油白通顶柜 · 米白布艺沙发 · 南向落地窗',
+      sub: '奶油白通顶电视柜 · 米灰布艺沙发 · 南向采光',
       file: 'pano/living.jpg',
-      hfov: 100, pitch: -2, yaw: 0
+      hfov: 100, pitch: -2, yaw: 90
     },
     dining: {
       name: '餐厅',
-      sub: '岩板圆桌 · 深蓝灰餐椅 · 奶油白餐边柜',
+      sub: '岩板餐桌 · 深蓝灰餐椅 · 奶油白餐边柜',
       file: 'pano/dining.jpg',
-      hfov: 100, pitch: -2, yaw: 0
+      hfov: 100, pitch: -2, yaw: 270
     },
     kitchen: {
       name: '厨房',
@@ -186,7 +186,7 @@
     },
     study: {
       name: '多功能房',
-      sub: '奶油白书柜 · 原木书桌 · 多功能沙发床',
+      sub: '奶油白通顶衣柜 · 窗边书桌 · 可做客卧或书房',
       file: 'pano/study.jpg',
       hfov: 100, pitch: -2, yaw: 0
     },
@@ -198,21 +198,21 @@
     },
     master: {
       name: '主卧',
-      sub: '奶油白软包床 · 通顶衣柜 · 南向采光',
+      sub: '奶油白通顶衣柜 · 窗边梳妆台 · 柔和无主灯',
       file: 'pano/master.jpg',
-      hfov: 100, pitch: -2, yaw: 0
+      hfov: 100, pitch: -2, yaw: 90
     },
     bedroom2: {
       name: '次卧 A',
-      sub: '奶油白衣柜书桌一体 · 软包床 · 安静明亮',
+      sub: '奶油白衣柜书桌 · 原木儿童床 · 明亮飘窗',
       file: 'pano/bedroom2.jpg',
-      hfov: 100, pitch: -2, yaw: 0
+      hfov: 100, pitch: -2, yaw: 90
     },
     bedroom3: {
       name: '次卧 B',
-      sub: '方正卧室 · 米白软包床 · 暖光床头灯',
+      sub: '奶油白衣柜 · 窗边书桌 · 素雅客卧',
       file: 'pano/bedroom3.jpg',
-      hfov: 100, pitch: -2, yaw: 0
+      hfov: 100, pitch: -2, yaw: 90
     },
     balcony: {
       name: '南阳台',
@@ -222,7 +222,7 @@
     },
     bath_master: {
       name: '主卫',
-      sub: '干湿分离 · 玻璃淋浴房 · 奶油白浴室柜',
+      sub: '独立浴缸 · 玻璃淋浴房 · 奶油白悬空浴室柜',
       file: 'pano/bath_master.jpg',
       hfov: 100, pitch: -2, yaw: 0
     }
@@ -251,7 +251,7 @@
   var scenes = {};
   ORDER.forEach(function (key) {
     var s = SCENES[key];
-    s.file = s.file + '?v=2';
+    s.file = s.file + '?v=3';
     scenes[key] = {
       type: 'equirectangular',
       panorama: s.file,
